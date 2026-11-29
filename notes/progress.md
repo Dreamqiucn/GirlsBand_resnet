@@ -122,7 +122,8 @@ day80 串一遍残差完整流程
 11.28 Day81 82
 day81 写block类来代替流程
 day82 把昨天的block改成可以自定义输入与输出通道的
-11.29 Day83 84 85
+11.29 Day83 84 85 86
 day83 干了个滚木
 day84 休息个滚木
 day85 初步接触resnet流程
+day86 resnet的入口stem

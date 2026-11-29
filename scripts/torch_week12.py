@@ -108,6 +108,7 @@ def day82():
     block16_32=BasicBlock(16,32)
     print(block16_32(x).shape)
 def day83():
+    #这一个是不改变图片宽高的
     class BasicBlock(nn.Module):
         def __init__(self,channels):
             super().__init__()
@@ -122,6 +123,7 @@ def day83():
             self.x=x
             out=torch.relu(self.main_path(self.x)+self.x)
             return out
+    #这一个是改变图片宽高/2的，以及自定义channel
     class BasicBlock2(nn.Module):
         def __init__(self,in_channels,out_channels):
             super().__init__()
@@ -145,6 +147,7 @@ def day83():
     block16=BasicBlock(16)
     block16_32=BasicBlock2(16,32)
     out=block16_32(x)
+    #计算梯度要转成标量
     out.mean().backward()
     print(out.shape)
 day83()
