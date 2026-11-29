@@ -122,8 +122,10 @@ day80 串一遍残差完整流程
 11.28 Day81 82
 day81 写block类来代替流程
 day82 把昨天的block改成可以自定义输入与输出通道的
-11.29 Day83 84 85 86
+11.29 Day83 84 85 86 87 88
 day83 干了个滚木
 day84 休息个滚木
 day85 初步接触resnet流程
-day86 resnet的入口stem
+day86 87 88 resnet补上stem,stage3 4,linear分类。
+有点水了 从85-88一直在进行resnet的一步步补充，实际上一个day就可以
+day89 算是基础的的图片训练了
