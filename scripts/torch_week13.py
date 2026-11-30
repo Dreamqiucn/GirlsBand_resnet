@@ -235,5 +235,7 @@ def day90():
         #只有五的倍数时才显示
         if ((epoch+1) %5)==0:
             print(loss)
-
+    for images,labels in train_loader:
+        logits=resnet(images)
+        print(logits.argmax(dim=1))
 day90()
