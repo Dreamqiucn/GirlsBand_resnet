@@ -130,3 +130,4 @@ day86 87 88 resnet补上stem,stage3 4,linear分类。
 有点水了 从85-88一直在进行resnet的一步步补充，实际上一个day就可以
 day89 90算是基础的的图片训练了
 11.30 Day91
+day91 做了个完整的csv中所有图片处理器

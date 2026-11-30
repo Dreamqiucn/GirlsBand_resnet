@@ -1,6 +1,6 @@
 # Day 92 搭建正式训练集与验证集的 Dataset
 
-布置日期 2026-11-30。状态为进行中。预计 30 分钟。
+布置日期 2026-11-30。核心练习已完成。实测从项目根目录运行，正式训练和验证数据均可完整遍历。
 
 在 `scripts/character_dataset.py` 编写一个可复用的 Dataset，沿用 Day 90 的图片读取和张量转换。构造参数接收 CSV 和图片根目录，图片尺寸暂定为 `128×128`。实例化两次，分别读取 `data/manifests/train_csv.csv` 和 `data/manifests/val_csv.csv`，共用 `data/raw` 和同一套基础预处理。
 
