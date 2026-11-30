@@ -77,8 +77,8 @@ class BasicBlock2(nn.Module):
 
 config = {
     "seed": 42,
-    "batch_size": 8,
-    "epochs": 1,
+    "batch_size": 16,
+    "epochs": 20,
     "lr": 0.01,
     "momentum": 0.9,
     "num_classes": 29,
@@ -87,25 +87,30 @@ config = {
     "train_flip": 0.5,
     "val_flip": 0.0,
 }
-if torch.cuda.is_available():
-    device = "cuda"
-elif torch.backends.mps.is_available():
-    device = "mps"
-else:
-    device = "cpu"
-print(f"训练设备 {device}")
-loss_fn = nn.CrossEntropyLoss()
-train_loader = DataLoader(
-    CharacterDataset(config["train_csv"], config["train_flip"]),
-    batch_size=config["batch_size"],
-    shuffle=True,
-)
-val_loader = DataLoader(
-    CharacterDataset(config["val_csv"], config["val_flip"]),
-    batch_size=config["batch_size"],
-    shuffle=False,
-)
+
 if __name__ == "__main__":
+    if torch.cuda.is_available():
+        device = "cuda"
+    elif torch.backends.mps.is_available():
+        device = "mps"
+    else:
+        device = "cpu"
+    print(f"设备 {device}")
+    loss_fn = nn.CrossEntropyLoss()
+    train_loader = DataLoader(
+        CharacterDataset(config["train_csv"], config["train_flip"]),
+        batch_size=config["batch_size"],
+        shuffle=True,
+        num_workers=4,#多个子进程加载图片
+        persistent_workers=True#一个epoch后接着使用这个worker
+    )
+    val_loader = DataLoader(
+        CharacterDataset(config["val_csv"], config["val_flip"]),
+        batch_size=config["batch_size"],
+        shuffle=False,
+        num_workers=3,
+        persistent_workers=True
+    )
     torch.manual_seed(config["seed"])
     resnet = nn.Sequential(
         nn.Sequential(
@@ -129,9 +134,14 @@ if __name__ == "__main__":
     optimizer = torch.optim.SGD(
         resnet.parameters(), lr=config["lr"], momentum=config["momentum"]
     )
+    best_val=float("inf")#正无穷
+    start_all=perf_counter()#计时器
+    record=[]
     for epoch in range(config["epochs"]):
-        loss_ave = 0
-        start = perf_counter()
+        resnet.train()
+        print("训练")
+        train_loss= 0
+        start_train = perf_counter()
         for batch_idx, (images, labels) in enumerate(train_loader, start=1):
             images = images.to(device)
             labels = labels.to(device)
@@ -140,9 +150,27 @@ if __name__ == "__main__":
             optimizer.zero_grad()
             loss.backward()
             optimizer.step()
-            loss_ave += loss.item() * images.size(0)
+            train_loss += loss.item() * images.size(0)
             print(f"第{batch_idx}/{len(train_loader)}批", loss.item())
-        stop = perf_counter()-start
-        print(
-            f"第{epoch + 1}/{config['epochs']} 平均loss{loss_ave/len(train_loader.dataset)} 耗时{stop}秒 平均{len(train_loader.dataset) / stop}张/秒"
-        )
+        stop_train = perf_counter()-start_train
+        resnet.eval()
+        print("验证")
+        with torch.no_grad():
+            val_loss=0
+            start_val=perf_counter()
+            for batch_idx, (images, labels) in enumerate(val_loader, start=1):
+                images = images.to(device)
+                labels = labels.to(device)
+                logits = resnet(images)
+                loss = loss_fn(logits, labels)
+                val_loss += loss.item() * images.size(0)
+                print(f"第{batch_idx}/{len(val_loader)}批", loss.item())
+            stop_val = perf_counter()-start_val
+            print(f"第{epoch + 1}/{config['epochs']} train_loss{train_loss/len(train_loader.dataset)}val_loss{val_loss/len(val_loader.dataset)} 训练耗时{stop_train}秒 验证耗时{stop_val}秒")
+        if val_loss/len(val_loader.dataset)<best_val:#保存最好模型
+            torch.save(resnet.state_dict(),"output/model.pth")
+            best_val=val_loss/len(val_loader.dataset)
+            print(f"已保存最佳模型，验证loss：{best_val}")
+        record.append({"epoch":epoch+1,"train_loss":train_loss/len(train_loader.dataset),"val_loss":val_loss/len(val_loader.dataset)})
+    pd.DataFrame(record).to_csv("output/record.csv", index=False, encoding="utf-8-sig")
+    print("一共用时：",perf_counter()-start_all)
