@@ -31,7 +31,7 @@ class CharacterDataset(torch.utils.data.Dataset):
             pixels=torch.from_numpy(np.array(rgb)).permute(2,0,1)
             pixels=pixels/255.0
             return pixels,int(self.rows[num]["class_id"])
-train_loader=DataLoader(CharacterDataset("data/manifests/train_csv.csv",1),batch_size=8,shuffle=True)
-val_loader=DataLoader(CharacterDataset("data/manifests/val_csv.csv"),batch_size=8,shuffle=False)
-images,labels = next(iter(train_loader))
-print(images.shape, labels.shape)
+# train_loader=DataLoader(CharacterDataset("data/manifests/train_csv.csv",1),batch_size=8,shuffle=True)
+# val_loader=DataLoader(CharacterDataset("data/manifests/val_csv.csv"),batch_size=8,shuffle=False)
+# images,labels = next(iter(train_loader))
+# print(images.shape, labels.shape)
