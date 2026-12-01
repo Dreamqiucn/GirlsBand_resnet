@@ -76,9 +76,10 @@ class BasicBlock2(nn.Module):
 
 
 config = {
+    "resume":True,
     "seed": 42,
     "batch_size": 16,
-    "epochs": 20,
+    "epochs": 4,
     "lr": 0.01,
     "momentum": 0.9,
     "num_classes": 29,
@@ -101,19 +102,20 @@ if __name__ == "__main__":
         CharacterDataset(config["train_csv"], config["train_flip"]),
         batch_size=config["batch_size"],
         shuffle=True,
-        num_workers=4,#多个子进程加载图片
+        num_workers=1,#多个子进程加载图片
         persistent_workers=True#一个epoch后接着使用这个worker
     )
     val_loader = DataLoader(
         CharacterDataset(config["val_csv"], config["val_flip"]),
         batch_size=config["batch_size"],
         shuffle=False,
-        num_workers=3,
+        num_workers=1,
         persistent_workers=True
     )
     torch.manual_seed(config["seed"])
-    resnet = nn.Sequential(
-        nn.Sequential(
+    resnet=nn.Sequential()
+    start_epoch=0
+    resnet=nn.Sequential(nn.Sequential(
             nn.Conv2d(3, 64, kernel_size=7, stride=2, padding=3, bias=False),
             nn.BatchNorm2d(64),
             nn.ReLU(),
@@ -131,13 +133,24 @@ if __name__ == "__main__":
         ),
     )
     resnet = resnet.to(device)
-    optimizer = torch.optim.SGD(
-        resnet.parameters(), lr=config["lr"], momentum=config["momentum"]
-    )
+    optimizer = torch.optim.SGD(resnet.parameters(), lr=config["lr"], momentum=config["momentum"])
     best_val=float("inf")#正无穷
-    start_all=perf_counter()#计时器
     record=[]
-    for epoch in range(config["epochs"]):
+    if config["resume"]:
+        checkpoint=torch.load(
+            "output/last_checkpoint.pth",
+            map_location=device,
+            weights_only=True
+        )
+        start_epoch=checkpoint["epoch"]
+        resnet.load_state_dict(checkpoint["model_state_dict"])
+        optimizer.load_state_dict(checkpoint["optimizer"])
+        record=checkpoint["record"]
+        resnet=resnet.to(device)
+        best_val=checkpoint["best_val"]
+        print("续训练","轮次",start_epoch,"/",config["epochs"])
+    start_all=perf_counter()#计时器
+    for epoch in range(start_epoch,config["epochs"]):
         resnet.train()
         print("训练")
         train_loss= 0
@@ -171,6 +184,15 @@ if __name__ == "__main__":
             torch.save(resnet.state_dict(),"output/model.pth")
             best_val=val_loss/len(val_loader.dataset)
             print(f"已保存最佳模型，验证loss：{best_val}")
+        
         record.append({"epoch":epoch+1,"train_loss":train_loss/len(train_loader.dataset),"val_loss":val_loss/len(val_loader.dataset)})
-    pd.DataFrame(record).to_csv("output/record.csv", index=False, encoding="utf-8-sig")
+        checkpoint = {
+            "epoch": epoch + 1,
+            "model_state_dict":resnet.state_dict(),
+            "optimizer":optimizer.state_dict(),
+            "best_val":best_val,
+            "record":record
+        }
+        torch.save(checkpoint,"output/last_checkpoint.pth")
+        pd.DataFrame(record).to_csv("output/record.csv", index=False, encoding="utf-8-sig")
     print("一共用时：",perf_counter()-start_all)

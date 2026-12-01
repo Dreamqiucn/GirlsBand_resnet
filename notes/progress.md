@@ -134,4 +134,6 @@ day91 回顾week13
 day92 做了个完整的csv中所有图片处理器
 day93 把scripts文件夹的脚本整理了一下，之后搭起了正式训练
 day94 记录一下批次loss，善后工作
-day95
+day95 这个是输出最佳模型，以及record.csv，在Windows上跑了跑，调了调num_workers，是8时虚拟内存68G会爆
+12.1 Day96 
+day96 保存checkpoint与继续训练
