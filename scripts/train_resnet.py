@@ -88,7 +88,36 @@ config = {
     "train_flip": 0.5,
     "val_flip": 0.0,
 }
-
+def build_resnet(num_classes=config["num_classes"]):
+    resnet = nn.Sequential(
+        nn.Sequential(
+            nn.Conv2d(3, 64, kernel_size=7, stride=2, padding=3, bias=False),
+            nn.BatchNorm2d(64),
+            nn.ReLU(),
+            nn.MaxPool2d(kernel_size=3, stride=2, padding=1),
+            # 池化宽高减半提取特征
+        ),
+        nn.Sequential(BasicBlock(64), BasicBlock(64)),
+        nn.Sequential(BasicBlock2(64, 128), BasicBlock(128)),
+        nn.Sequential(BasicBlock2(128, 256), BasicBlock(256)),
+        nn.Sequential(BasicBlock2(256, 512), BasicBlock(512)),
+        nn.Sequential(
+            nn.AdaptiveAvgPool2d((1, 1)),  # 池化到（2,512,1,1）
+            nn.Flatten(start_dim=1),  # 铺成一条
+            nn.Linear(512, num_classes),  # 图片分类
+        ),
+    )
+    return resnet
+def out_plt():
+    fig, ax = plt.subplots()
+    ax.plot(epoch_list, train_loss_list, marker="o", label="train_loss")
+    ax.plot(epoch_list, val_loss_list, marker="o", label="val_loss")
+    ax.legend()
+    ax.set_title("Training and validation loss")
+    ax.set_xlabel("Epoch")
+    ax.set_ylabel("Loss")
+    fig.savefig("output/baseline_loss_curve.png")
+    plt.show()
 if __name__ == "__main__":
     if torch.cuda.is_available():
         device = "cuda"
@@ -115,24 +144,7 @@ if __name__ == "__main__":
     torch.manual_seed(config["seed"])
     resnet=nn.Sequential()
     start_epoch=0
-    resnet=nn.Sequential(nn.Sequential(
-            nn.Conv2d(3, 64, kernel_size=7, stride=2, padding=3, bias=False),
-            nn.BatchNorm2d(64),
-            nn.ReLU(),
-            nn.MaxPool2d(kernel_size=3, stride=2, padding=1),
-            # 池化宽高减半提取特征
-        ),
-        nn.Sequential(BasicBlock(64), BasicBlock(64)),
-        nn.Sequential(BasicBlock2(64, 128), BasicBlock(128)),
-        nn.Sequential(BasicBlock2(128, 256), BasicBlock(256)),
-        nn.Sequential(BasicBlock2(256, 512), BasicBlock(512)),
-        nn.Sequential(
-            nn.AdaptiveAvgPool2d((1, 1)),  # 池化到（2,512,1,1）
-            nn.Flatten(start_dim=1),  # 铺成一条
-            nn.Linear(512, 29),  # 图片分类
-        ),
-    )
-    resnet = resnet.to(device)
+    resnet = build_resnet().to(device)
     optimizer = torch.optim.SGD(resnet.parameters(), lr=config["lr"], momentum=config["momentum"])
     best_val=float("inf")#正无穷
     record=[]
@@ -195,4 +207,8 @@ if __name__ == "__main__":
         }
         torch.save(checkpoint,"output/last_checkpoint.pth")
         pd.DataFrame(record).to_csv("output/record.csv", index=False, encoding="utf-8-sig")
+    epoch_list = pd.DataFrame(record)["epoch"]
+    train_loss_list = pd.DataFrame(record)["train_loss"]
+    val_loss_list = pd.DataFrame(record)["val_loss"]
     print("一共用时：",perf_counter()-start_all)
+    out_plt()
