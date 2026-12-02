@@ -140,3 +140,4 @@ day96 保存checkpoint与继续训练
 11.2 Day97 98
 day97 检查脚本，val_baseline.py，以及trainloss和val loss的输出
 day98 善后这一训练week
+day99 统计各个角色识别错误率，percision小是容易被认成别人，recall小是不被认识
