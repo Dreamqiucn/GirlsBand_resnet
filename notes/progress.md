@@ -137,5 +137,6 @@ day94 记录一下批次loss，善后工作
 day95 这个是输出最佳模型，以及record.csv，在Windows上跑了跑，调了调num_workers，是8时虚拟内存68G会爆
 12.1 Day96 
 day96 保存checkpoint与继续训练
-11.2 Day97
+11.2 Day97 98
 day97 检查脚本，val_baseline.py，以及trainloss和val loss的输出
+day98 善后这一训练week
