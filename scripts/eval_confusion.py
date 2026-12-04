@@ -19,6 +19,7 @@ plt.rcParams["font.sans-serif"] = [
 plt.rcParams["axes.unicode_minus"] = False
 val_csv = pd.read_csv("data/manifests/val_csv.csv")
 labels = val_csv.sort_values("class_id")["label"].drop_duplicates().tolist()
+print(labels)
 df = pd.read_csv("output/val_result.csv")
 cm_df = pd.crosstab(df["人物"], df["预测"])
 cm_df = cm_df.reindex(index=labels, columns=labels, fill_value=0)

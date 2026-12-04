@@ -1,0 +1,50 @@
+from torch import nn
+from torch.utils.data import DataLoader
+from torchvision.transforms import RandomHorizontalFlip
+from PIL import Image
+from pathlib import Path
+import torch
+import csv
+import random
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+plt.rcParams["font.sans-serif"] = [
+    "Hiragino Sans GB",
+    "Microsoft YaHei",
+    "SimHei",
+    "Songti SC",
+]
+plt.rcParams["axes.unicode_minus"] = False
+result = pd.read_csv("output/val_result.csv")
+# result=result.rename(columns={"人物":"label"})
+val_csv = pd.read_csv("data/manifests/val_csv.csv")
+val_csv = val_csv.drop(columns=["exclude_reason"])
+works = val_csv.sort_values("class_id")["work"].drop_duplicates().tolist()
+labels = val_csv.sort_values("class_id")["label"].drop_duplicates().tolist()
+val_all = pd.concat([val_csv, result[["预测", "结果"]]], axis=1)  # 行合并用axis=1
+inwork = 0
+label_to_work = dict(zip(val_all["label"], val_all["work"]))
+err_val = val_all[val_all["结果"] == "错误"]
+err_val.to_csv("output/val_errors.csv", index=False, encoding="utf-8-sig")
+
+for path in err_val["path"]:
+    if (
+        val_all[val_all["path"] == path]["work"].item()
+        == label_to_work[val_all[val_all["path"] == path]["预测"].item()]
+    ):
+        inwork += 1
+print("作品内认错", inwork, "作品外认错", len(err_val) - inwork)
+sample_rows = err_val.sample(8, random_state=42)
+fig, axes = plt.subplots(2, 4, figsize=(12, 6))
+axes = axes.flatten()
+for i in range(8):
+    row = sample_rows.iloc[i]
+    with Image.open("data/raw/"+ row["path"]) as image:
+        rgb = image.convert("RGB")
+    axes[i].imshow(rgb)
+    axes[i].set_title(f"真:{row['label']} 猜:{row['预测']}")
+    axes[i].set_xticks([])
+    axes[i].set_yticks([])
+plt.savefig("output/val_errors_grid.png")
+plt.show()
