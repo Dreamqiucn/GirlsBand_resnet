@@ -1,0 +1,2 @@
+name,size,data_aug,weight_decay,best_val_loss,val_acc,macro_f1,something
+week14_mac,128,none,0,1.3067,72.35%,0.7228,小孩子不懂事测着玩的

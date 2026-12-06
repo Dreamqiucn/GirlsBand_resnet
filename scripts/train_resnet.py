@@ -76,10 +76,10 @@ class BasicBlock2(nn.Module):
 
 
 config = {
-    "resume":True,
+    "resume":False,
     "seed": 42,
     "batch_size": 16,
-    "epochs": 4,
+    "epochs": 40,
     "lr": 0.01,
     "momentum": 0.9,
     "num_classes": 29,
@@ -87,7 +87,10 @@ config = {
     "val_csv": "data/manifests/val_csv.csv",
     "train_flip": 0.5,
     "val_flip": 0.0,
+    "exp_name":"day106",
+    "out_dir":"output/"
 }
+Path(config["out_dir"]).mkdir(parents=True, exist_ok=True)
 def build_resnet(num_classes=config["num_classes"]):
     resnet = nn.Sequential(
         nn.Sequential(
@@ -116,7 +119,7 @@ def out_plt():
     ax.set_title("Training and validation loss")
     ax.set_xlabel("Epoch")
     ax.set_ylabel("Loss")
-    fig.savefig("output/baseline_loss_curve.png")
+    fig.savefig("output/loss_curve_" + config["exp_name"] + "_" + device + ".png")
     plt.show()
 if __name__ == "__main__":
     if torch.cuda.is_available():
@@ -149,10 +152,11 @@ if __name__ == "__main__":
     best_val=float("inf")#正无穷
     record=[]
     if config["resume"]:
-        checkpoint=torch.load(
-            "output/last_checkpoint.pth",
+        checkpoint = torch.load(
+            # "output/last_checkpoint" + config["exp_name"] + "_" + device + ".pth",
+            "output/xxx.pth",
             map_location=device,
-            weights_only=True
+            weights_only=True,
         )
         start_epoch=checkpoint["epoch"]
         resnet.load_state_dict(checkpoint["model_state_dict"])
@@ -191,11 +195,11 @@ if __name__ == "__main__":
                 val_loss += loss.item() * images.size(0)
                 print(f"第{batch_idx}/{len(val_loader)}批", loss.item())
             stop_val = perf_counter()-start_val
-            print(f"第{epoch + 1}/{config['epochs']} train_loss{train_loss/len(train_loader.dataset)}val_loss{val_loss/len(val_loader.dataset)} 训练耗时{stop_train}秒 验证耗时{stop_val}秒")
+            print(f"第{epoch + 1}/{config['epochs']} train_loss{train_loss/len(train_loader.dataset)} val_loss{val_loss/len(val_loader.dataset)} 训练耗时{stop_train}秒 验证耗时{stop_val}秒")
         if val_loss/len(val_loader.dataset)<best_val:#保存最好模型
-            torch.save(resnet.state_dict(),"output/model.pth")
+            torch.save(resnet.state_dict(), "output/model_"+config["exp_name"]+"_"+device+".pth")
             best_val=val_loss/len(val_loader.dataset)
-            print(f"已保存最佳模型，验证loss：{best_val}")
+            print("已保存最佳模型至 output/model_"+config["exp_name"]+"_"+device+".pth best_val_loss:",best_val)
         
         record.append({"epoch":epoch+1,"train_loss":train_loss/len(train_loader.dataset),"val_loss":val_loss/len(val_loader.dataset)})
         checkpoint = {
@@ -205,8 +209,23 @@ if __name__ == "__main__":
             "best_val":best_val,
             "record":record
         }
-        torch.save(checkpoint,"output/last_checkpoint.pth")
-        pd.DataFrame(record).to_csv("output/record.csv", index=False, encoding="utf-8-sig")
+        torch.save(
+            checkpoint,
+            "output/last_checkpoint_" + config["exp_name"] + "_" + device + ".pth",
+        )
+        print(
+            "已保存checkpoint模型至 output/last_checkpoint_"
+            + config["exp_name"]
+            + "_"
+            + device
+            + ".pth best_val_loss:",
+            best_val,
+        )
+        pd.DataFrame(record).to_csv(
+            "output/record_" + config["exp_name"] + "_" + device +".csv",
+            index=False,
+            encoding="utf-8-sig",
+        )
     epoch_list = pd.DataFrame(record)["epoch"]
     train_loss_list = pd.DataFrame(record)["train_loss"]
     val_loss_list = pd.DataFrame(record)["val_loss"]

@@ -25,6 +25,7 @@ config = {
     "val_csv": "data/manifests/val_csv.csv",
     "train_flip": 0.5,
     "val_flip": 0.0,
+    "model_path":"output/model.pth"
 }
 if __name__ == "__main__":
     if torch.cuda.is_available():
@@ -41,7 +42,7 @@ if __name__ == "__main__":
     )
     loss_fn = nn.CrossEntropyLoss()
     resnet = build_resnet().to(device)
-    model = torch.load("output/model.pth", map_location=device, weights_only=True)
+    model = torch.load(config["model_path"], map_location=device, weights_only=True)
     resnet.load_state_dict(model)
     start_all = perf_counter()  # 计时器
     resnet.eval()
