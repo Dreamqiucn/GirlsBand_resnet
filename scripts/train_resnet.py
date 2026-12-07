@@ -85,9 +85,9 @@ config = {
     "val_csv": "data/manifests/val_csv.csv",
     # "train_flip": 0.5,
     # "val_flip": 0.0,
-    "exp_name":"day108reg",
+    "exp_name":"day108reg224",
     "out_dir":"output/",
-    "img_size":128,
+    "img_size":224,
     "weight_decay":5e-4
 }
 Path(config["out_dir"]).mkdir(parents=True, exist_ok=True)

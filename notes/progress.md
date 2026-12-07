@@ -152,5 +152,6 @@ day104 105总结week15
 day106 做好这一week的数据增强训练分类的准备
 12.7 Day107 108 109
 day107 测试aug，224（224的数据没记录下来），ouput输出整理，优化训练图片处理
-day108 增加weight_decay,统一img_size
-day109 用官方预训练模型做基底识别，第一轮val_loss就达到了0.83，最后准确度90，val_loss 0.32
+day108 增加weight_decay,统一img_size。
+day109 用官方预训练模型做基底识别，第一轮val_loss就达到了0.83，最后准确度90，val_loss 0.32，补充Windows测试数据
+weight_decay是让权重改变平和，cos是让学习率慢慢变成0，都是平和的。实际上reg的实际意思应该指的是weight_decay，但实际上我这两个意思都表示了包括cos了
