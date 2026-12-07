@@ -44,7 +44,7 @@ if __name__ == "__main__":
     df=pd.read_csv(config["val_csv"])
     name=dict(zip(df["class_id"],df["label"]))
     val_loader = DataLoader(
-        CharacterDataset(config["val_csv"]), shuffle=False, batch_size=8
+        CharacterDataset(config["val_csv"],img_size=train_config["img_size"]), shuffle=False, batch_size=8
     )
     loss_fn = nn.CrossEntropyLoss()
     resnet = build_resnet().to(device)

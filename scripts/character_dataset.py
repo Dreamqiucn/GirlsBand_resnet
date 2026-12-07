@@ -11,15 +11,15 @@ import pandas as pd
 import matplotlib.pyplot as plt
 
 class CharacterDataset(torch.utils.data.Dataset):
-    def __init__(self,path,transform=None):
+    def __init__(self,path,img_size,transform=None):
         super().__init__()
         with open(path,"r",encoding="utf-8-sig",newline="")as file:
             reader=csv.DictReader(file)
             self.rows=list(reader)
-        self.cache=np.empty((len(self.rows),128,128,3),dtype=np.uint8)
+        self.cache=np.empty((len(self.rows),img_size,img_size,3),dtype=np.uint8)
         for idx,row in enumerate(self.rows):
             with Image.open("data/raw/"+row["path"]) as image:
-                self.cache[idx]=np.array(image.convert("RGB").resize((128,128)))
+                self.cache[idx]=np.array(image.convert("RGB").resize((img_size,img_size)))
         self.transform=transform
     def __len__(self):
         return len(self.rows)

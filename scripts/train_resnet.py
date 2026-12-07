@@ -85,8 +85,10 @@ config = {
     "val_csv": "data/manifests/val_csv.csv",
     # "train_flip": 0.5,
     # "val_flip": 0.0,
-    "exp_name":"day107aug",
-    "out_dir":"output/"
+    "exp_name":"day108reg",
+    "out_dir":"output/",
+    "img_size":128,
+    "weight_decay":5e-4
 }
 Path(config["out_dir"]).mkdir(parents=True, exist_ok=True)
 def build_resnet(num_classes=config["num_classes"]):
@@ -111,7 +113,7 @@ def build_resnet(num_classes=config["num_classes"]):
     return resnet
 train_transform=transforms.Compose([
     transforms.RandomHorizontalFlip(p=0.5),
-    transforms.RandomResizedCrop(128,scale=(0.75,1.0)),
+    transforms.RandomResizedCrop(config["img_size"],scale=(0.75,1.0)),
     transforms.ColorJitter(brightness=0.2,contrast=0.2)
 ])
 def out_plt():
@@ -136,7 +138,7 @@ if __name__ == "__main__":
     out_dir.mkdir(parents=True, exist_ok=True)
     loss_fn = nn.CrossEntropyLoss()
     train_loader = DataLoader(
-        CharacterDataset(config["train_csv"],train_transform),
+        CharacterDataset(config["train_csv"],config["img_size"],train_transform),
         batch_size=config["batch_size"],
         shuffle=True,
         # num_workers=1,
@@ -145,7 +147,7 @@ if __name__ == "__main__":
         #一个epoch后接着使用这个worker
     )
     val_loader = DataLoader(
-        CharacterDataset(config["val_csv"]),
+        CharacterDataset(config["val_csv"],config["img_size"]),
         batch_size=config["batch_size"],
         shuffle=False,
         # num_workers=1,
@@ -155,7 +157,8 @@ if __name__ == "__main__":
     resnet=nn.Sequential()
     start_epoch=0
     resnet = build_resnet().to(device)
-    optimizer = torch.optim.SGD(resnet.parameters(), lr=config["lr"], momentum=config["momentum"])
+    optimizer = torch.optim.SGD(resnet.parameters(), lr=config["lr"], momentum=config["momentum"],weight_decay=config["weight_decay"])
+    schedualer=torch.optim.lr_scheduler.CosineAnnealingLR(optimizer,T_max=config["epochs"])
     best_val=float("inf")#正无穷
     record=[]
     if config["resume"]:
@@ -181,13 +184,15 @@ if __name__ == "__main__":
         for batch_idx, (images, labels) in enumerate(train_loader, start=1):
             images = images.to(device)
             labels = labels.to(device)
-            logits = resnet(images)
-            loss = loss_fn(logits, labels)
+            #启用bfloat16混合精度提速
+            with torch.amp.autocast(device_type=device, dtype=torch.bfloat16, enabled=(device in ("cuda", "mps"))):
+                logits = resnet(images)
+                loss = loss_fn(logits, labels)
             optimizer.zero_grad()
             loss.backward()
             optimizer.step()
             train_loss += loss.item() * images.size(0)
-            print(f"第{batch_idx}/{len(train_loader)}批", loss.item())
+            # print(f"第{batch_idx}/{len(train_loader)}批", loss.item())
         stop_train = perf_counter()-start_train
         resnet.eval()
         print("验证")
@@ -197,10 +202,11 @@ if __name__ == "__main__":
             for batch_idx, (images, labels) in enumerate(val_loader, start=1):
                 images = images.to(device)
                 labels = labels.to(device)
-                logits = resnet(images)
-                loss = loss_fn(logits, labels)
+                with torch.amp.autocast(device_type=device, dtype=torch.bfloat16, enabled=(device in ("cuda", "mps"))):
+                    logits = resnet(images)
+                    loss = loss_fn(logits, labels)
                 val_loss += loss.item() * images.size(0)
-                print(f"第{batch_idx}/{len(val_loader)}批", loss.item())
+                # print(f"第{batch_idx}/{len(val_loader)}批", loss.item())
             stop_val = perf_counter()-start_val
             print(f"第{epoch + 1}/{config['epochs']} train_loss{train_loss/len(train_loader.dataset)} val_loss{val_loss/len(val_loader.dataset)} 训练耗时{stop_train}秒 验证耗时{stop_val}秒")
         if val_loss/len(val_loader.dataset)<best_val:#保存最好模型
@@ -220,13 +226,14 @@ if __name__ == "__main__":
         ckpt_path = out_dir / f"last_checkpoint_{config['exp_name']}_{device}.pth"
         torch.save(checkpoint, ckpt_path)
         print(f"已保存checkpoint模型至 {ckpt_path} best_val_loss:", best_val)
-        print("最佳模型 best_val_loss:",best_val)
         record_path = out_dir / f"record_{config['exp_name']}_{device}.csv"
         pd.DataFrame(record).to_csv(
             record_path,
             index=False,
             encoding="utf-8-sig",
         )
+        print("最佳模型 best_val_loss:",best_val)
+        schedualer.step()
     epoch_list = pd.DataFrame(record)["epoch"]
     train_loss_list = pd.DataFrame(record)["train_loss"]
     val_loss_list = pd.DataFrame(record)["val_loss"]
