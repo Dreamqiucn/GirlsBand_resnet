@@ -9,6 +9,17 @@ import random
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+from train_resnet import config
+
+if torch.cuda.is_available():
+    device = "cuda"
+elif torch.backends.mps.is_available():
+    device = "mps"
+else:
+    device = "cpu"
+exp_name = config["exp_name"]
+out_dir = Path("output") / exp_name
+out_dir.mkdir(parents=True, exist_ok=True)
 
 plt.rcParams["font.sans-serif"] = [
     "Hiragino Sans GB",
@@ -20,7 +31,7 @@ plt.rcParams["axes.unicode_minus"] = False
 val_csv = pd.read_csv("data/manifests/val_csv.csv")
 labels = val_csv.sort_values("class_id")["label"].drop_duplicates().tolist()
 print(labels)
-df = pd.read_csv("output/val_result.csv")
+df = pd.read_csv(out_dir / f"val_result_{exp_name}_{device}.csv")
 cm_df = pd.crosstab(df["人物"], df["预测"])
 cm_df = cm_df.reindex(index=labels, columns=labels, fill_value=0)
 cm = cm_df.to_numpy()  # 转换成numpy才能显示
@@ -36,7 +47,7 @@ ax.set_yticks(range(len(labels)))
 ax.set_xticklabels(labels, rotation=45, ha="right")
 ax.set_yticklabels(labels)
 fig.tight_layout()
-plt.savefig("output/val_confusion.png")
+plt.savefig(out_dir / f"val_confusion_{exp_name}_{device}.png")
 plt.show()
 nums = {}
 for i in labels:

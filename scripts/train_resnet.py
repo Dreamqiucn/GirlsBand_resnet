@@ -1,6 +1,6 @@
 from torch import nn
 from torch.utils.data import DataLoader
-from torchvision.transforms import RandomHorizontalFlip
+from torchvision import transforms
 from PIL import Image
 from pathlib import Path
 import torch
@@ -26,8 +26,7 @@ class BasicBlock(nn.Module):
         )
 
     def forward(self, x):
-        self.x = x
-        out = torch.relu(self.main_path(self.x) + self.x)
+        out = torch.relu(self.main_path(x) + x)
         return out
 
 
@@ -70,8 +69,7 @@ class BasicBlock2(nn.Module):
         )
 
     def forward(self, x):
-        self.x = x
-        out = torch.relu(self.main_path(self.x) + self.skip_path(self.x))
+        out = torch.relu(self.main_path(x) + self.skip_path(x))
         return out
 
 
@@ -85,9 +83,9 @@ config = {
     "num_classes": 29,
     "train_csv": "data/manifests/train_csv.csv",
     "val_csv": "data/manifests/val_csv.csv",
-    "train_flip": 0.5,
-    "val_flip": 0.0,
-    "exp_name":"day106",
+    # "train_flip": 0.5,
+    # "val_flip": 0.0,
+    "exp_name":"day107aug",
     "out_dir":"output/"
 }
 Path(config["out_dir"]).mkdir(parents=True, exist_ok=True)
@@ -111,6 +109,11 @@ def build_resnet(num_classes=config["num_classes"]):
         ),
     )
     return resnet
+train_transform=transforms.Compose([
+    transforms.RandomHorizontalFlip(p=0.5),
+    transforms.RandomResizedCrop(128,scale=(0.75,1.0)),
+    transforms.ColorJitter(brightness=0.2,contrast=0.2)
+])
 def out_plt():
     fig, ax = plt.subplots()
     ax.plot(epoch_list, train_loss_list, marker="o", label="train_loss")
@@ -119,7 +122,7 @@ def out_plt():
     ax.set_title("Training and validation loss")
     ax.set_xlabel("Epoch")
     ax.set_ylabel("Loss")
-    fig.savefig("output/loss_curve_" + config["exp_name"] + "_" + device + ".png")
+    fig.savefig(out_dir / f"loss_curve_{config['exp_name']}_{device}.png")
     plt.show()
 if __name__ == "__main__":
     if torch.cuda.is_available():
@@ -129,20 +132,24 @@ if __name__ == "__main__":
     else:
         device = "cpu"
     print(f"设备 {device}")
+    out_dir = Path(config["out_dir"]) / config["exp_name"]
+    out_dir.mkdir(parents=True, exist_ok=True)
     loss_fn = nn.CrossEntropyLoss()
     train_loader = DataLoader(
-        CharacterDataset(config["train_csv"], config["train_flip"]),
+        CharacterDataset(config["train_csv"],train_transform),
         batch_size=config["batch_size"],
         shuffle=True,
-        num_workers=1,#多个子进程加载图片
-        persistent_workers=True#一个epoch后接着使用这个worker
+        # num_workers=1,
+        # persistent_workers=True
+        #多个子进程加载图片
+        #一个epoch后接着使用这个worker
     )
     val_loader = DataLoader(
-        CharacterDataset(config["val_csv"], config["val_flip"]),
+        CharacterDataset(config["val_csv"]),
         batch_size=config["batch_size"],
         shuffle=False,
-        num_workers=1,
-        persistent_workers=True
+        # num_workers=1,
+        # persistent_workers=True
     )
     torch.manual_seed(config["seed"])
     resnet=nn.Sequential()
@@ -153,7 +160,7 @@ if __name__ == "__main__":
     record=[]
     if config["resume"]:
         checkpoint = torch.load(
-            # "output/last_checkpoint" + config["exp_name"] + "_" + device + ".pth",
+            # out_dir / f"last_checkpoint_{config['exp_name']}_{device}.pth",
             "output/xxx.pth",
             map_location=device,
             weights_only=True,
@@ -197,9 +204,10 @@ if __name__ == "__main__":
             stop_val = perf_counter()-start_val
             print(f"第{epoch + 1}/{config['epochs']} train_loss{train_loss/len(train_loader.dataset)} val_loss{val_loss/len(val_loader.dataset)} 训练耗时{stop_train}秒 验证耗时{stop_val}秒")
         if val_loss/len(val_loader.dataset)<best_val:#保存最好模型
-            torch.save(resnet.state_dict(), "output/model_"+config["exp_name"]+"_"+device+".pth")
+            best_model_path = out_dir / f"model_{config['exp_name']}_{device}.pth"
+            torch.save(resnet.state_dict(), best_model_path)
             best_val=val_loss/len(val_loader.dataset)
-            print("已保存最佳模型至 output/model_"+config["exp_name"]+"_"+device+".pth best_val_loss:",best_val)
+            print(f"已保存最佳模型至 {best_model_path} best_val_loss:", best_val)
         
         record.append({"epoch":epoch+1,"train_loss":train_loss/len(train_loader.dataset),"val_loss":val_loss/len(val_loader.dataset)})
         checkpoint = {
@@ -209,20 +217,13 @@ if __name__ == "__main__":
             "best_val":best_val,
             "record":record
         }
-        torch.save(
-            checkpoint,
-            "output/last_checkpoint_" + config["exp_name"] + "_" + device + ".pth",
-        )
-        print(
-            "已保存checkpoint模型至 output/last_checkpoint_"
-            + config["exp_name"]
-            + "_"
-            + device
-            + ".pth best_val_loss:",
-            best_val,
-        )
+        ckpt_path = out_dir / f"last_checkpoint_{config['exp_name']}_{device}.pth"
+        torch.save(checkpoint, ckpt_path)
+        print(f"已保存checkpoint模型至 {ckpt_path} best_val_loss:", best_val)
+        print("最佳模型 best_val_loss:",best_val)
+        record_path = out_dir / f"record_{config['exp_name']}_{device}.csv"
         pd.DataFrame(record).to_csv(
-            "output/record_" + config["exp_name"] + "_" + device +".csv",
+            record_path,
             index=False,
             encoding="utf-8-sig",
         )

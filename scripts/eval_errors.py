@@ -9,6 +9,17 @@ import random
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+from train_resnet import config
+
+if torch.cuda.is_available():
+    device = "cuda"
+elif torch.backends.mps.is_available():
+    device = "mps"
+else:
+    device = "cpu"
+exp_name = config["exp_name"]
+out_dir = Path("output") / exp_name
+out_dir.mkdir(parents=True, exist_ok=True)
 plt.rcParams["font.sans-serif"] = [
     "Hiragino Sans GB",
     "Microsoft YaHei",
@@ -16,7 +27,7 @@ plt.rcParams["font.sans-serif"] = [
     "Songti SC",
 ]
 plt.rcParams["axes.unicode_minus"] = False
-result = pd.read_csv("output/val_result.csv")
+result = pd.read_csv(out_dir / f"val_result_{exp_name}_{device}.csv")
 # result=result.rename(columns={"人物":"label"})
 val_csv = pd.read_csv("data/manifests/val_csv.csv")
 val_csv = val_csv.drop(columns=["exclude_reason"])
@@ -26,7 +37,7 @@ val_all = pd.concat([val_csv, result[["预测", "结果"]]], axis=1)  # 行合�
 inwork = 0
 label_to_work = dict(zip(val_all["label"], val_all["work"]))
 err_val = val_all[val_all["结果"] == "错误"]
-err_val.to_csv("output/val_errors.csv", index=False, encoding="utf-8-sig")
+err_val.to_csv(out_dir / f"val_errors_{exp_name}_{device}.csv", index=False, encoding="utf-8-sig")
 
 # for path in err_val["path"]:
 #     if (
@@ -46,7 +57,7 @@ err_val.to_csv("output/val_errors.csv", index=False, encoding="utf-8-sig")
 #     axes[i].set_title(f"真:{row['label']} 猜:{row['预测']}")
 #     axes[i].set_xticks([])
 #     axes[i].set_yticks([])
-# plt.savefig("output/val_errors_grid.png")
+# plt.savefig(out_dir / f"val_errors_grid_{exp_name}_{device}.png")
 # plt.show()
 
 shiomi = val_all[val_all["label"] == "汐见萤"]
