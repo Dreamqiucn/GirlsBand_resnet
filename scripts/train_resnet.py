@@ -85,10 +85,11 @@ config = {
     "val_csv": "data/manifests/val_csv.csv",
     # "train_flip": 0.5,
     # "val_flip": 0.0,
-    "exp_name":"day111",
+    "exp_name":"day111ls",
     "out_dir":"output/",
     "img_size":224,
-    "weight_decay":1e-4
+    "weight_decay":1e-4,
+    "label_smoothing":0.1
 }
 Path(config["out_dir"]).mkdir(parents=True, exist_ok=True)
 def build_resnet(num_classes=config["num_classes"]):
@@ -137,7 +138,7 @@ if __name__ == "__main__":
     print(f"设备 {device}")
     out_dir = Path(config["out_dir"]) / config["exp_name"]
     out_dir.mkdir(parents=True, exist_ok=True)
-    loss_fn = nn.CrossEntropyLoss(label_smoothing=0.1)#不让模型绝对自信
+    loss_fn = nn.CrossEntropyLoss(label_smoothing=config["label_smoothing"])#不让模型绝对自信
     train_loader = DataLoader(
         CharacterDataset(config["train_csv"],config["img_size"],train_transform,0.25),
         batch_size=config["batch_size"],

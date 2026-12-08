@@ -5,7 +5,7 @@ df = pd.read_csv("data/manifests/val_csv.csv")
 classes = dict(zip(df["class_id"], df["label"]))
 
 json1 = {
-    "exp_name": "day111",
+    "exp_name": "day111_ls",
     "arch": "handwritten_resnet18",
     "num_classes": 29,
     "img_size": 224,
@@ -25,7 +25,7 @@ json1 = {
         "scheduler": "CosineAnnealingLR",
         "aug": "RandomHorizontalFlip(0.5)+RandomResizedCrop(224,0.75..1.0)+RandomRotation(10)+ColorJitter(0.2,0.2)+RandomErasing(p=0.25,scale=0.02..0.15)",
     },
-    "val_metrics": {"best_val_loss": 1, "val_acc": 1, "macro_f1": 1},
+    "val_metrics": {"best_val_loss": 0.5703467555199325, "val_acc": 0.866965620328849, "macro_f1":  0.8633824625843085},
     "selection_reason": "best",
     "classes": classes,
 }

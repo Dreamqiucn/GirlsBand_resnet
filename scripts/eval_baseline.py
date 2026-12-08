@@ -46,7 +46,7 @@ if __name__ == "__main__":
     val_loader = DataLoader(
         CharacterDataset(config["val_csv"],img_size=train_config["img_size"]), shuffle=False, batch_size=8
     )
-    loss_fn = nn.CrossEntropyLoss(label_smoothing=0.1)
+    loss_fn = nn.CrossEntropyLoss()
     resnet = build_resnet().to(device)
     model = torch.load(model_path, map_location=device, weights_only=True)
     resnet.load_state_dict(model)
