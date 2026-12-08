@@ -9,6 +9,7 @@ __pycache__/
 
 # 数据集与训练产物（体积大，不进 Git）
 /data/*
+!/data/experiment.csv
 !/data/.gitkeep
 !/data/fixtures/
 !/data/manifests/
