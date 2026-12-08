@@ -74,7 +74,7 @@ if __name__ =="__main__":
     #检查config是否加了，获取到excluded和included
     config_path=args.config
     if config_path==None:
-        config_path=Path("config/scanner.json")
+        config_path=Path("configs/scanner.json")
     excluded=read_json()[0]
     included=read_json()[1]
     #或者excluded,included=read_json()

@@ -11,7 +11,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 
 class CharacterDataset(torch.utils.data.Dataset):
-    def __init__(self,path,img_size,transform=None):
+    def __init__(self,path,img_size,transform=None,erasing_p=0.0):
         super().__init__()
         with open(path,"r",encoding="utf-8-sig",newline="")as file:
             reader=csv.DictReader(file)
@@ -21,6 +21,7 @@ class CharacterDataset(torch.utils.data.Dataset):
             with Image.open("data/raw/"+row["path"]) as image:
                 self.cache[idx]=np.array(image.convert("RGB").resize((img_size,img_size)))
         self.transform=transform
+        self.erasing=transforms.RandomErasing(p=erasing_p,scale=(0.02,0.15)) if erasing_p !=0.0 else None
     def __len__(self):
         return len(self.rows)
     def __getitem__(self,num):
@@ -29,6 +30,8 @@ class CharacterDataset(torch.utils.data.Dataset):
             rgb=self.transform(rgb)
         pixels=torch.from_numpy(np.array(rgb)).permute(2,0,1)
         pixels=pixels/255.0
+        if self.erasing is not None:
+            pixels=self.erasing(pixels)#这个是改变tensor，所以最后搞
         return pixels,int(self.rows[num]["class_id"])
 
 ###上面是增加反转的

@@ -77,7 +77,7 @@ config = {
     "resume":False,
     "seed": 42,
     "batch_size": 16,
-    "epochs": 40,
+    "epochs": 60,
     "lr": 0.01,
     "momentum": 0.9,
     "num_classes": 29,
@@ -85,10 +85,10 @@ config = {
     "val_csv": "data/manifests/val_csv.csv",
     # "train_flip": 0.5,
     # "val_flip": 0.0,
-    "exp_name":"day108reg224",
+    "exp_name":"day111",
     "out_dir":"output/",
     "img_size":224,
-    "weight_decay":5e-4
+    "weight_decay":1e-4
 }
 Path(config["out_dir"]).mkdir(parents=True, exist_ok=True)
 def build_resnet(num_classes=config["num_classes"]):
@@ -114,7 +114,8 @@ def build_resnet(num_classes=config["num_classes"]):
 train_transform=transforms.Compose([
     transforms.RandomHorizontalFlip(p=0.5),
     transforms.RandomResizedCrop(config["img_size"],scale=(0.75,1.0)),
-    transforms.ColorJitter(brightness=0.2,contrast=0.2)
+    transforms.RandomRotation(10),
+    transforms.ColorJitter(brightness=0.2,contrast=0.2),
 ])
 def out_plt():
     fig, ax = plt.subplots()
@@ -136,9 +137,9 @@ if __name__ == "__main__":
     print(f"设备 {device}")
     out_dir = Path(config["out_dir"]) / config["exp_name"]
     out_dir.mkdir(parents=True, exist_ok=True)
-    loss_fn = nn.CrossEntropyLoss()
+    loss_fn = nn.CrossEntropyLoss(label_smoothing=0.1)#不让模型绝对自信
     train_loader = DataLoader(
-        CharacterDataset(config["train_csv"],config["img_size"],train_transform),
+        CharacterDataset(config["train_csv"],config["img_size"],train_transform,0.25),
         batch_size=config["batch_size"],
         shuffle=True,
         # num_workers=1,

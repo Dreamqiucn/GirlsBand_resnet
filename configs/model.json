@@ -1,0 +1,62 @@
+﻿{
+  "exp_name": "day111",
+  "arch": "handwritten_resnet18",
+  "num_classes": 29,
+  "img_size": 224,
+  "model_path": "output/final/final_resnet18.pth",
+  "preprocess": {
+    "color_mode": "RGB",
+    "resize": [
+      224,
+      224
+    ],
+    "tensor_order": "CHW",
+    "scale": "divide_by_255"
+  },
+  "train_params": {
+    "epochs": 60,
+    "batch_size": 16,
+    "lr": 0.01,
+    "momentum": 0.9,
+    "weight_decay": 0.0001,
+    "scheduler": "CosineAnnealingLR",
+    "aug": "RandomHorizontalFlip(0.5)+RandomResizedCrop(224,0.75..1.0)+RandomRotation(10)+ColorJitter(0.2,0.2)+RandomErasing(p=0.25,scale=0.02..0.15)"
+  },
+  "val_metrics": {
+    "best_val_loss": 1,
+    "val_acc": 1,
+    "macro_f1": 1
+  },
+  "selection_reason": "best",
+  "classes": {
+    "0": "高松灯",
+    "1": "长崎素世",
+    "2": "千早爱音",
+    "3": "立希",
+    "4": "要乐奈",
+    "5": "三角初华",
+    "6": "丰川祥子",
+    "7": "若叶睦",
+    "8": "八幡海玲",
+    "9": "祐天寺若麦",
+    "10": "仲町阿拉蕾",
+    "11": "宫永野乃花",
+    "12": "峰月律",
+    "13": "藤都子",
+    "14": "千石由乃",
+    "15": "汐见萤",
+    "16": "伊泽枣",
+    "17": "琴平凪",
+    "18": "滨崎茉幌",
+    "19": "和泉朋花",
+    "20": "纯田真奈",
+    "21": "卢帕",
+    "22": "海老冢智",
+    "23": "安和昴",
+    "24": "河原木桃香",
+    "25": "井芹仁菜",
+    "26": "deepseek娘",
+    "27": "claude娘",
+    "28": "gpt娘"
+  }
+}
