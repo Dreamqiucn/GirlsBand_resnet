@@ -14,7 +14,7 @@ json1 = {
         "color_mode": "RGB",
         "resize": [224, 224],
         "tensor_order": "CHW",
-        "scale": "divide_by_255",
+        "scale": "divide_by_255"
     },
     "train_params": {
         "epochs": 60,
@@ -22,11 +22,12 @@ json1 = {
         "lr": 0.01,
         "momentum": 0.9,
         "weight_decay": 0.0001,
+        "label_smoothing": 0.1,
         "scheduler": "CosineAnnealingLR",
         "aug": "RandomHorizontalFlip(0.5)+RandomResizedCrop(224,0.75..1.0)+RandomRotation(10)+ColorJitter(0.2,0.2)+RandomErasing(p=0.25,scale=0.02..0.15)",
     },
     "val_metrics": {"best_val_loss": 0.5703467555199325, "val_acc": 0.866965620328849, "macro_f1":  0.8633824625843085},
-    "selection_reason": "best",
+    "selection_reason": "buff max:aug+reg+224+ls",
     "classes": classes,
 }
 # print(json1)

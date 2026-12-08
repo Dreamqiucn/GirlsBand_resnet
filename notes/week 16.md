@@ -1,0 +1,9 @@
+这一周进行了数据增强
+包括aug-图片反转，随机裁剪，亮度对比度，随机涂黑
+reg-weight_decay减小权重变化，cos减少学习率
+224-图片宽高数增大
+ls-label_smoothing对loss要求不再严格
+从week14的72.35%拉到day111_ls的86.69%
+以及transfer用预训练模型微调，正确率达到94.6%
+最后选择day111_ls,并做了个输出model.json小脚本
+模型也是完全练完啦！
