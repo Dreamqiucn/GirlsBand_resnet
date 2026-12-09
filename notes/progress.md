@@ -140,7 +140,7 @@ day96 保存checkpoint与继续训练
 12.2 Day97 98 99
 day97 检查脚本，val_baseline.py，以及trainloss和val loss的输出
 day98 善后这一训练week
-day99 统计各个角色识别错误率，percision小是容易被认成别人，recall小是不被认识
+day99 统计各个角色识别错误率，precision小是容易被认成别人，recall小是不被认识
 12.3 Day100
 day100 100day快乐！今天是显示个混淆的程度，展示错误前10
 12.4 Day101
@@ -159,6 +159,7 @@ weight_decay是让权重改变平和，cos是让学习率慢慢变成0，都是�
 day110 生成分析experiment.csv的柱状图
 day111 选择最终模型,ls+aug_plus再拉高一点点正确率
 day112 总结week16，完全炼完啦！
-12.9 Day113 114
+12.9 Day113 114 115
 day113 最终test测试！，准确率88.00%,最好的成绩给考试了，之后写了个专门考试的脚本，包括所有需要的指标的输出
 day114 今天让gemini帮我把web端写完了，我写了一部分web的后端，用的fastapi连的，虽然考试准确率是88%但实际上有时候ai生成的图片还是认不准，因为用ai画风所以很容易被归到claude deepseek gpt娘里面因为她们的训练集图片也是ai生成的，并加了个透明背景与瘦高人物取白底与上方区域。今天ai代码率超标了。
+day115 整个项目的善后工作，仓库从image-class改名为GirlsBand_resnet

@@ -1,4 +1,4 @@
-name: image-class-conda
+name: GirlsBand_resnet
 channels:
   - conda-forge
   - nodefaults
@@ -9,9 +9,9 @@ dependencies:
   - numpy
   - pandas
   - matplotlib
-    - pip:
-      - torch
-      - torchvision
-      - fastapi
-      - uvicorn
-      - python-multipart
+  - pip:
+    - torch
+    - torchvision
+    - fastapi
+    - uvicorn
+    - python-multipart

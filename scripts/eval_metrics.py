@@ -43,7 +43,7 @@ for idx,label in name.items():#这样代key与value
     macro_recall+=recall
     macro_f1+=f1
     # print(label,precision,recall,f1)
-    val_metrics.append({"人物":label,"percision":precision,"recall":recall,"f1":f1,})
+    val_metrics.append({"人物":label,"precision":precision,"recall":recall,"f1":f1,})
 macro_precision=macro_precision/len(name)
 macro_f1=macro_f1/len(name)
 macro_recall=macro_recall/len(name)
@@ -52,6 +52,6 @@ pd.DataFrame(val_metrics).sort_values(by="f1", ascending=True).to_csv(
     metrics_path, index=False, encoding="utf-8-sig"
 )  # 根据f1从小到大排序
 
-# val_metrics.append[{"人物":"macro","percision":mecro_precision,"recall":macro_recall,"f1":macro_f1,}]
+# val_metrics.append[{"人物":"macro","precision":mecro_precision,"recall":macro_recall,"f1":macro_f1,}]
 
 print(macro_precision,macro_recall,macro_f1)

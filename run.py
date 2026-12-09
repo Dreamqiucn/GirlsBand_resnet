@@ -23,7 +23,7 @@ FRONTEND_PORT = 2008
 
 
 def find_python() -> str:
-    """优先复用当前已激活且具备依赖的 Python，否则尝试定位 image-class-conda。"""
+    """优先复用当前已激活且具备依赖的 Python，否则尝试定位 GirlsBand_resnet。"""
     check = subprocess.run(
         [sys.executable, "-c", "import torch, fastapi, uvicorn"],
         stdout=subprocess.DEVNULL,
@@ -33,17 +33,19 @@ def find_python() -> str:
         return sys.executable
 
     candidates = [
-        Path.home() / "miniconda3" / "envs" / "image-class-conda" / "bin" / "python",
-        Path.home() / "anaconda3" / "envs" / "image-class-conda" / "bin" / "python",
-        Path.home() / "miniconda3" / "envs" / "image-class-conda" / "python.exe",
-        Path.home() / "anaconda3" / "envs" / "image-class-conda" / "python.exe",
+        Path.home() / "miniforge3" / "envs" / "GirlsBand_resnet" / "bin" / "python",
+        Path.home() / "miniconda3" / "envs" / "GirlsBand_resnet" / "bin" / "python",
+        Path.home() / "anaconda3" / "envs" / "GirlsBand_resnet" / "bin" / "python",
+        Path.home() / "miniforge3" / "envs" / "GirlsBand_resnet" / "python.exe",
+        Path.home() / "miniconda3" / "envs" / "GirlsBand_resnet" / "python.exe",
+        Path.home() / "anaconda3" / "envs" / "GirlsBand_resnet" / "python.exe",
     ]
     for candidate in candidates:
         if candidate.exists():
             return str(candidate)
 
     raise RuntimeError(
-        "当前 Python 缺少 torch / fastapi / uvicorn，请先激活 conda 环境（conda activate image-class-conda）后再运行。"
+        "当前 Python 缺少 torch / fastapi / uvicorn，请先激活 conda 环境（conda activate GirlsBand_resnet）后再运行。"
     )
 
 
