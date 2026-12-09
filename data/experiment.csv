@@ -6,5 +6,6 @@ day108_reg_mps,128,aug+reg,5e-4,0.7888161460708921,80.1%,0.7966282168134217,test
 day108_reg224_cuda,224,aug+reg+224,5e-4,0.5447806577867813,84.6%,0.8428772120348672,test4  和上面一样
 day111_ls_cuda,224,aug_plus+reg+224+ls,1e-4,0.5703467555199325,86.69%,0.8633824625843085,test7 weight_decay变成1e-4 数据增强加随机涂黑 训练label_smoothing=0.1 导致loss高且acc高 但baseline时ls=0就正常了
 day111_cuda,224,aug_plus+reg+224,1e-4,0.5569547189368974,85.65%, 0.8540806596524971,test8 把ls去掉的day111 loss低了但是acc也低了
+final_test,224,aug_plus+reg+224+ls,1e-4,0.5208696789559217,88.0%,0.8790143588034252,final_test 模型是day111_ls 最好的成绩给考试了 好！
 transfer_mps,128,aug+reg,5e-4,0.32455523577149853,90.73%,没测,test5 预训练牛逼
 transfer_224_cuda,224,aug+reg+224,5e-4,0.18914383712192645,94.6%,没测,test6 预训练224牛逼 224太强了
