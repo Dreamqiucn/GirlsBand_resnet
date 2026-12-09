@@ -1,0 +1,42 @@
+export const DEFAULT_MODEL_INFO = {
+  exp_name: 'day111_ls',
+  arch: 'handwritten_resnet18',
+  img_size: 224,
+  num_classes: 29,
+  val_acc: 0.867,
+  test_acc: 0.8801,
+}
+
+export const CHARACTER_LIST = [
+  { id: 0, label: '高松灯', work: '迷途之子' },
+  { id: 1, label: '长崎素世', work: '迷途之子' },
+  { id: 2, label: '千早爱音', work: '迷途之子' },
+  { id: 3, label: '立希', work: '迷途之子' },
+  { id: 4, label: '要乐奈', work: '迷途之子' },
+  { id: 5, label: '三角初华', work: '颂乐人偶' },
+  { id: 6, label: '丰川祥子', work: '颂乐人偶' },
+  { id: 7, label: '若叶睦', work: '颂乐人偶' },
+  { id: 8, label: '八幡海玲', work: '颂乐人偶' },
+  { id: 9, label: '祐天寺若麦', work: '颂乐人偶' },
+  { id: 10, label: '仲町阿拉蕾', work: '梦限大' },
+  { id: 11, label: '宫永野乃花', work: '梦限大' },
+  { id: 12, label: '峰月律', work: '梦限大' },
+  { id: 13, label: '藤都子', work: '梦限大' },
+  { id: 14, label: '千石由乃', work: '梦限大' },
+  { id: 15, label: '汐见萤', work: 'millsage' },
+  { id: 16, label: '伊泽枣', work: 'millsage' },
+  { id: 17, label: '琴平凪', work: 'millsage' },
+  { id: 18, label: '滨崎茉幌', work: 'millsage' },
+  { id: 19, label: '和泉朋花', work: 'millsage' },
+  { id: 20, label: '纯田真奈', work: '颂乐人偶' },
+  { id: 21, label: '卢帕', work: '有刺无刺' },
+  { id: 22, label: '海老冢智', work: '有刺无刺' },
+  { id: 23, label: '安和昴', work: '有刺无刺' },
+  { id: 24, label: '河原木桃香', work: '有刺无刺' },
+  { id: 25, label: '井芹仁菜', work: '有刺无刺' },
+  { id: 26, label: 'deepseek娘', work: 'AI同人' },
+  { id: 27, label: 'claude娘', work: 'AI同人' },
+  { id: 28, label: 'gpt娘', work: 'AI同人' },
+]
+
+export const WORK_GROUPS = ['迷途之子', '颂乐人偶', '梦限大', 'millsage', '有刺无刺', 'AI同人']

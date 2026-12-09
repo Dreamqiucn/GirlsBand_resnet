@@ -3,7 +3,7 @@
   "arch": "handwritten_resnet18",
   "num_classes": 29,
   "img_size": 224,
-  "model_path": "output/final/final_resnet18.pth",
+  "model_path": "data/models/final.pth",
   "preprocess": {
     "color_mode": "RGB",
     "resize": [
@@ -27,6 +27,11 @@
     "best_val_loss": 0.5703467555199325,
     "val_acc": 0.866965620328849,
     "macro_f1": 0.8633824625843085
+  },
+  "test_metrics": {
+    "test_loss": 0.5208696789559217,
+    "test_acc": 0.8800599700149925,
+    "macro_f1": 0.8790143588034252
   },
   "selection_reason": "buff max:aug+reg+224+ls",
   "classes": {

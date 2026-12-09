@@ -9,12 +9,12 @@ json1 = {
     "arch": "handwritten_resnet18",
     "num_classes": 29,
     "img_size": 224,
-    "model_path": "output/final/final_resnet18.pth",
+    "model_path": "data/models/final.pth",
     "preprocess": {
         "color_mode": "RGB",
         "resize": [224, 224],
         "tensor_order": "CHW",
-        "scale": "divide_by_255"
+        "scale": "divide_by_255",
     },
     "train_params": {
         "epochs": 60,
@@ -26,7 +26,16 @@ json1 = {
         "scheduler": "CosineAnnealingLR",
         "aug": "RandomHorizontalFlip(0.5)+RandomResizedCrop(224,0.75..1.0)+RandomRotation(10)+ColorJitter(0.2,0.2)+RandomErasing(p=0.25,scale=0.02..0.15)",
     },
-    "val_metrics": {"best_val_loss": 0.5703467555199325, "val_acc": 0.866965620328849, "macro_f1":  0.8633824625843085},
+    "val_metrics": {
+        "best_val_loss": 0.5703467555199325,
+        "val_acc": 0.866965620328849,
+        "macro_f1": 0.8633824625843085,
+    },
+    "test_metrics": {
+        "test_loss": 0.5208696789559217,
+        "test_acc": 0.8800599700149925,
+        "macro_f1": 0.8790143588034252,
+    },
     "selection_reason": "buff max:aug+reg+224+ls",
     "classes": classes,
 }

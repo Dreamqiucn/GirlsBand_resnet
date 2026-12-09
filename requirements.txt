@@ -2,3 +2,8 @@ pillow
 numpy
 pandas
 matplotlib
+torch
+torchvision
+fastapi
+uvicorn
+python-multipart
