@@ -162,4 +162,6 @@ day112 总结week16，完全炼完啦！
 12.9 Day113 114 115
 day113 最终test测试！，准确率88.00%,最好的成绩给考试了，之后写了个专门考试的脚本，包括所有需要的指标的输出
 day114 今天让gemini帮我把web端写完了，我写了一部分web的后端，用的fastapi连的，虽然考试准确率是88%但实际上有时候ai生成的图片还是认不准，因为用ai画风所以很容易被归到claude deepseek gpt娘里面因为她们的训练集图片也是ai生成的，并加了个透明背景与瘦高人物取白底与上方区域。今天ai代码率超标了。
-day115 整个项目的善后工作，仓库从image-class改名为GirlsBand_resnet
+day115 整个项目的善后工作，仓库从image-class改名为GirlsBand_resnet，上传github pages
+12.10 Day116 117
+day116 117 轻量部署到自己的服务器，与完成readme！

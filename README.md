@@ -85,6 +85,16 @@ scripts/
 
 ### 1. 在线体验
 
+无需安装 Python、Conda 或 Node.js，打开页面即可上传识别：
+
+- **国内节点（推荐，访问更快）**：[GirlsBand ResNet-18 在线推理台（band.dreamqiu.cn）](https://band.dreamqiu.cn)
+  - 服务端通过 `ONNX Runtime` 完成推理，**无需在浏览器下载模型文件**，页面秒开即用；
+- **GitHub Pages 备用节点**：[GirlsBand ResNet-18 纯前端版](https://dreamqiucn.github.io/GirlsBand_resnet/)
+  - 模型已导出为 **FP16 ONNX**（约 `21.4 MB`），通过 `ONNX Runtime Web` 在浏览器本地离线推理（首次访问下载并自动缓存）；
+
+**交互特性**：
+- 支持点击上传、拖拽以及 `Ctrl+V` / `Cmd+V` 剪贴板粘贴图片；
+- 针对全身立绘或多人同框图片，可使用页面内置的 **「框选裁剪」** 功能截取人物头部区域后再识别。
 直接访问在线演示页面：[GirlsBand ResNet-18 在线推理台](https://dreamqiucn.github.io/GirlsBand_resnet/)
 
 - 模型已导出为 **FP16 ONNX**（约 `21.4 MB`），通过 `ONNX Runtime Web` 在浏览器本地完成推理，无需安装 Python、Conda 或 Node.js；
