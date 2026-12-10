@@ -6,7 +6,7 @@ ort.env.wasm.wasmPaths = new URL(`${BASE}ort/`, window.location.href).href
 ort.env.wasm.numThreads = 1
 ort.env.wasm.proxy = false
 
-const EXPECTED_MODEL_BYTES = 44755661
+export const EXPECTED_MODEL_BYTES = 22385102
 
 let cachedSession = null
 let sessionPromise = null

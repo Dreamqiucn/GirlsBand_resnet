@@ -1,0 +1,14 @@
+services:
+  girlsband-resnet:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    container_name: girlsband-resnet
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:1030:1030"
+    environment:
+      - ORT_THREADS=2
+      - PORT=1030
+    mem_limit: 450m
+    cpus: "1.5"

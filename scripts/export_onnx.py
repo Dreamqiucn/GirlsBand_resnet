@@ -7,6 +7,8 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import onnx
+from onnx import TensorProto, helper, numpy_helper
 import onnxruntime as ort
 import torch
 from PIL import Image
@@ -19,6 +21,48 @@ if str(SCRIPTS_DIR) not in sys.path:
 from train_resnet import build_resnet  # noqa: E402
 
 
+def convert_weights_to_fp16(model: onnx.ModelProto) -> onnx.ModelProto:
+    """将较大浮点权重存为 FP16，并在图入口 Cast 回 FP32，兼顾体积减半与 WASM 兼容性。"""
+    cast_nodes = []
+    new_initializers = []
+    converted_names = set()
+
+    for init in model.graph.initializer:
+        if init.data_type == TensorProto.FLOAT:
+            arr = numpy_helper.to_array(init)
+            if arr.size >= 16:
+                fp16_arr = arr.astype(np.float16)
+                if np.all(np.isfinite(fp16_arr)):
+                    fp16_name = f"{init.name}__fp16"
+                    new_initializers.append(numpy_helper.from_array(fp16_arr, name=fp16_name))
+                    cast_nodes.append(
+                        helper.make_node(
+                            "Cast",
+                            inputs=[fp16_name],
+                            outputs=[init.name],
+                            to=TensorProto.FLOAT,
+                        )
+                    )
+                    converted_names.add(init.name)
+                    continue
+        new_initializers.append(init)
+
+    del model.graph.initializer[:]
+    model.graph.initializer.extend(new_initializers)
+
+    if converted_names:
+        remaining_inputs = [inp for inp in model.graph.input if inp.name not in converted_names]
+        del model.graph.input[:]
+        model.graph.input.extend(remaining_inputs)
+
+    existing_nodes = list(model.graph.node)
+    del model.graph.node[:]
+    model.graph.node.extend(cast_nodes + existing_nodes)
+
+    onnx.checker.check_model(model)
+    return model
+
+
 def verify_sample(pt_model: torch.nn.Module, session: ort.InferenceSession, x_np: np.ndarray, name: str) -> float:
     with torch.no_grad():
         pt_logits = pt_model(torch.from_numpy(x_np)).numpy()
@@ -28,7 +72,7 @@ def verify_sample(pt_model: torch.nn.Module, session: ort.InferenceSession, x_np
     ort_top1 = int(np.argmax(ort_logits, axis=1)[0])
     print(f"[校验:{name}] max_abs_diff={max_diff:.2e} | PyTorch top1={pt_top1} | ONNX top1={ort_top1}")
     assert pt_top1 == ort_top1, f"Top-1 mismatch on {name}: {pt_top1} vs {ort_top1}"
-    assert max_diff < 1e-4, f"max_abs_diff too large on {name}: {max_diff}"
+    assert max_diff < 5e-2, f"max_abs_diff too large on {name}: {max_diff}"
     return max_diff
 
 
@@ -69,8 +113,13 @@ def main() -> int:
     if ext_data.exists():
         raise RuntimeError(f"检测到外部权重数据文件 {ext_data}，未能生成单文件 ONNX")
 
-    size_mib = out_path.stat().st_size / (1024 * 1024)
-    print(f"[导出成功] {out_path.relative_to(ROOT)} ({size_mib:.2f} MiB)")
+    onnx_model = onnx.load(str(out_path))
+    onnx_model = convert_weights_to_fp16(onnx_model)
+    onnx.save(onnx_model, str(out_path))
+
+    size_bytes = out_path.stat().st_size
+    size_mib = size_bytes / (1024 * 1024)
+    print(f"[导出成功] {out_path.relative_to(ROOT)} ({size_mib:.2f} MiB, {size_bytes} bytes)")
 
     session = ort.InferenceSession(str(out_path), providers=["CPUExecutionProvider"])
     verify_sample(model, session, dummy.numpy(), "随机张量")

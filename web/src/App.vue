@@ -1,29 +1,27 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { CHARACTER_LIST, DEFAULT_MODEL_INFO, WORK_GROUPS } from './data/characters'
-import { loadOnnxModel, predictWithOnnx } from './utils/onnxPredictor'
+import { EXPECTED_MODEL_BYTES, loadOnnxModel, predictWithOnnx } from './utils/onnxPredictor'
 import ImageCropModal from './components/ImageCropModal.vue'
 import ModelInfoModal from './components/ModelInfoModal.vue'
 
 const BASE = import.meta.env.BASE_URL || './'
-const isLocalDevHost =
-  typeof window !== 'undefined' && ['localhost', '127.0.0.1'].includes(window.location.hostname)
 
 const fileInputRef = ref(null)
 const isDragging = ref(false)
 const isLoading = ref(false)
 const errorMsg = ref('')
 
-const engineMode = ref(isLocalDevHost ? 'api' : 'onnx') // 本地默认优先 FastAPI，未找到自动回退 ONNX；公网静态托管直接用 ONNX
+const engineMode = ref('api') // 优先探测同源 /api/info；若不可达（如 GitHub Pages）自动回退浏览器 ONNX
 const onnxStatus = ref('idle') // 'idle' | 'loading' | 'ready' | 'error'
 const onnxProgress = ref(0)
 const onnxLoadedBytes = ref(0)
-const onnxTotalBytes = ref(44755661)
+const onnxTotalBytes = ref(EXPECTED_MODEL_BYTES)
 const onnxPhase = ref('downloading') // 'downloading' | 'initializing' | 'ready'
 const onnxError = ref('')
 
 const backendOnline = ref(false)
-const checkingBackend = ref(isLocalDevHost)
+const checkingBackend = ref(true)
 const starCount = ref(null)
 const modelInfo = ref({ ...DEFAULT_MODEL_INFO })
 
@@ -119,7 +117,7 @@ async function initOnnxModel() {
   onnxStatus.value = 'loading'
   onnxProgress.value = 0
   onnxLoadedBytes.value = 0
-  onnxTotalBytes.value = 44755661
+  onnxTotalBytes.value = EXPECTED_MODEL_BYTES
   onnxPhase.value = 'downloading'
   onnxError.value = ''
   try {
@@ -135,11 +133,18 @@ async function initOnnxModel() {
 async function fetchBackendInfo({ autoFallback = false, switchToApiOnSuccess = false } = {}) {
   checkingBackend.value = true
   const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), 2500)
+  const timer = setTimeout(() => controller.abort(), 2000)
   try {
     const res = await fetch('/api/info', { signal: controller.signal })
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    const contentType = res.headers.get('content-type') || ''
+    if (!contentType.includes('application/json')) {
+      throw new Error('Non-JSON response')
+    }
     const data = await res.json()
+    if (!data || !Array.isArray(data.classes)) {
+      throw new Error('Invalid /api/info payload')
+    }
     modelInfo.value = {
       ...DEFAULT_MODEL_INFO,
       ...data,
@@ -394,11 +399,7 @@ async function fetchStarCount() {
 }
 
 onMounted(() => {
-  if (isLocalDevHost) {
-    fetchBackendInfo({ autoFallback: true })
-  } else {
-    initOnnxModel()
-  }
+  fetchBackendInfo({ autoFallback: true })
   fetchStarCount()
   window.addEventListener('paste', onPaste)
 })
@@ -497,22 +498,23 @@ onBeforeUnmount(() => {
           type="button"
           :title="
             engineMode === 'api'
-              ? '当前使用本地 FastAPI 后台，点击可切换为浏览器 ONNX 推理'
+              ? '当前使用服务端 FastAPI 推理，点击可切换为浏览器 ONNX 推理'
               : backendOnline
-                ? '点击切回本地 FastAPI 后台推理'
+                ? '点击切回服务端 FastAPI 推理'
                 : onnxStatus === 'error'
                   ? '点击重试加载浏览器本地模型'
-                  : '未检测到本地后台，已自动使用浏览器 ONNX 推理（点击可重检本地后台）'
+                  : '未检测到服务端后台，已自动使用浏览器 ONNX 推理（点击可重检服务端后台）'
           "
           @click="handleStatusClick"
         >
           <span class="dot" />
           <template v-if="engineMode === 'api'">
-            <span v-if="checkingBackend">检测本地后台…</span>
+            <span v-if="checkingBackend">连接推理服务…</span>
+            <span v-else-if="modelInfo.engine === 'onnxruntime'">服务端 · ONNX</span>
             <span v-else>FastAPI · {{ modelInfo.exp_name }}</span>
           </template>
           <template v-else>
-            <span v-if="onnxStatus === 'ready'">浏览器本地 · ONNX</span>
+            <span v-if="onnxStatus === 'ready'">浏览器本地 · ONNX FP16</span>
             <span v-else-if="onnxStatus === 'error'">本地模型加载失败</span>
             <span v-else-if="onnxPhase === 'initializing'">初始化引擎…</span>
             <span v-else class="tabular">下载模型 {{ onnxProgress }}%</span>
