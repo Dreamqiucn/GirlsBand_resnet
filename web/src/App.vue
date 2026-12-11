@@ -6,6 +6,10 @@ import ImageCropModal from './components/ImageCropModal.vue'
 import ModelInfoModal from './components/ModelInfoModal.vue'
 
 const BASE = import.meta.env.BASE_URL || './'
+const showBeian =
+  typeof window !== 'undefined' &&
+  (window.location.hostname === 'dreamqiu.cn' ||
+    window.location.hostname.endsWith('.dreamqiu.cn'))
 
 const fileInputRef = ref(null)
 const isDragging = ref(false)
@@ -818,6 +822,10 @@ onBeforeUnmount(() => {
         </div>
       </template>
     </section>
+
+    <footer v-if="showBeian" class="beian-footer">
+      <a href="http://beian.miit.gov.cn/" target="_blank" rel="noopener">鲁ICP备2026040204号-1</a>
+    </footer>
 
     <ImageCropModal
       :open="showCropModal"
@@ -1715,6 +1723,24 @@ onBeforeUnmount(() => {
 
 .chip-work {
   color: var(--text-muted);
+}
+
+.beian-footer {
+  text-align: center;
+  padding: 6px 0 0;
+  font-size: 12px;
+  color: var(--text-faint);
+}
+
+.beian-footer a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.beian-footer a:hover {
+  color: var(--text-muted);
+  text-decoration: underline;
 }
 
 @media (max-width: 820px) {

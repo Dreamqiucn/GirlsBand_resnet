@@ -3,6 +3,7 @@
 import io
 import json
 import os
+import threading
 from pathlib import Path
 from time import perf_counter
 
@@ -12,6 +13,7 @@ import uvicorn
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.staticfiles import StaticFiles
 from PIL import Image, ImageOps
+from starlette.concurrency import run_in_threadpool
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 CONFIG_PATH = Path(os.getenv("CONFIG_PATH", PROJECT_ROOT / "configs" / "model.json"))
@@ -47,6 +49,7 @@ session = ort.InferenceSession(
 )
 input_name = session.get_inputs()[0].name
 output_name = session.get_outputs()[0].name
+infer_lock = threading.Lock()
 
 app = FastAPI(title="GirlsBand ResNet-18 ONNX API")
 
@@ -110,18 +113,12 @@ def get_info():
     }
 
 
-@app.post("/api/predict")
-async def predict(file: UploadFile = File(...), topk: int = 5):
-    """Run CPU ONNX Runtime inference on uploaded image and return top-k predictions."""
+def run_inference(data: bytes, topk: int) -> tuple[list[dict], float]:
+    """Decode, preprocess, run ONNX inference under lock, and return top-k + latency."""
     t0 = perf_counter()
-    data = await file.read()
-    if not data:
-        raise HTTPException(status_code=400, detail="上传文件为空")
-    if len(data) > MAX_UPLOAD_BYTES:
-        raise HTTPException(status_code=413, detail="图片体积超过 15 MB 限制")
-
     x = preprocess_image(data, img_size)
-    logits = session.run([output_name], {input_name: x})[0][0].astype(np.float64)
+    with infer_lock:
+        logits = session.run([output_name], {input_name: x})[0][0].astype(np.float64)
 
     shifted = logits - np.max(logits)
     exps = np.exp(shifted)
@@ -140,6 +137,19 @@ async def predict(file: UploadFile = File(...), topk: int = 5):
     ]
 
     elapsed_ms = (perf_counter() - t0) * 1000.0
+    return topk_list, elapsed_ms
+
+
+@app.post("/api/predict")
+async def predict(file: UploadFile = File(...), topk: int = 5):
+    """Run CPU ONNX Runtime inference off the event loop and return top-k predictions."""
+    data = await file.read()
+    if not data:
+        raise HTTPException(status_code=400, detail="上传文件为空")
+    if len(data) > MAX_UPLOAD_BYTES:
+        raise HTTPException(status_code=413, detail="图片体积超过 15 MB 限制")
+
+    topk_list, elapsed_ms = await run_in_threadpool(run_inference, data, topk)
     return {
         "filename": file.filename,
         "top1": topk_list[0],

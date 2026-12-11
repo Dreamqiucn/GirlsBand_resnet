@@ -7,3 +7,5 @@ torchvision
 fastapi
 uvicorn
 python-multipart
+onnx
+onnxruntime

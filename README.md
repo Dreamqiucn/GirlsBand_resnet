@@ -1,5 +1,10 @@
 # 少女乐队人物识别——GirlsBand ResNet18
-### ——2027灵境第一阶段考核 后端AI方向 项目
+<p align="right">——2027灵境第一阶段考核 后端AI方向 项目介绍与个人感悟</p>
+
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-ResNet--18%20From%20Scratch-EE4C2C?style=flat-square&logo=pytorch&logoColor=white)
+[![Online Demo](https://img.shields.io/badge/Online%20Demo-band.dreamqiu.cn-ff69b4?style=flat-square&logo=googlechrome&logoColor=white)](https://band.dreamqiu.cn)
+
 ## 整体项目介绍
 这个项目包含了我学习Python、Numpy、Pandas、Matplotlib、Torch的MLP、CNN、ResNet的全部记录。
 
@@ -9,7 +14,8 @@
 
 在开始学numpy时选择了“少女乐队人物识别”这个方向，但其中也包括deepseek娘、claude、gpt娘。这都是我比较喜欢的，所以我也很高兴做这个项目。
 
-训练集有3204张图片，验证集669张，测试集667张，这个数据还是挺少的。
+训练集有3204张图片，验证集669张，测试集667张，这个数据还是挺少的。代码中使用的动漫角色立绘/图片版权归原作品版权方所有，本项目仅用于个人学习与非商业技术交流。
+
 <details>
 <summary>点击展开角色名单</summary>
 
@@ -63,10 +69,11 @@ scripts/
 │   ├── eval_errors.py       # 一个对比认错和认对图片的小脚本，我觉得没啥用
 │   ├── transfer_resnet.py   # 迁移学习/使用预训练模型来微调训练
 │   ├── plot_experiment.py   # 使用data/experiment.csv来对比各个模型的loss和准确率
-│   ├── final_json.py        # 导出模型全部信息至configs/model.json的脚本
+│   ├── final_json.py         # 导出模型全部信息至configs/model.json的脚本
 │   ├── eval_test.py         # 最终的测试集考试
 │   ├── api_server.py        # 单一图片测试的网站后端
-│   └── export_onnx.py       # 导出onnx作为在线测试的模型。gemini写的
+│   ├── export_onnx.py       # 导出onnx作为在线测试的模型。gemini写的
+|   └── api_server_onnx.py   # 部署在服务器上的onnxruntime轻量推理脚本
 │
 └── 【前置阶段学习源码】
     ├── python/              # 学习python写的源代码，主要是扫描文件图片的一些小工具
@@ -87,7 +94,7 @@ scripts/
 
 无需安装 Python、Conda 或 Node.js，打开页面即可上传识别：
 
-- **国内节点（推荐，访问更快）**：[GirlsBand ResNet-18 在线推理台（band.dreamqiu.cn）](https://band.dreamqiu.cn)
+- **国内节点**：[GirlsBand ResNet-18 在线推理台（band.dreamqiu.cn）](https://band.dreamqiu.cn)
   - 服务端通过 `ONNX Runtime` 完成推理，**无需在浏览器下载模型文件**，页面秒开即用；
 - **GitHub Pages 备用节点**：[GirlsBand ResNet-18 纯前端版](https://dreamqiucn.github.io/GirlsBand_resnet/)
   - 模型已导出为 **FP16 ONNX**（约 `21.4 MB`），通过 `ONNX Runtime Web` 在浏览器本地离线推理（首次访问下载并自动缓存）；
@@ -95,11 +102,10 @@ scripts/
 **交互特性**：
 - 支持点击上传、拖拽以及 `Ctrl+V` / `Cmd+V` 剪贴板粘贴图片；
 - 针对全身立绘或多人同框图片，可使用页面内置的 **「框选裁剪」** 功能截取人物头部区域后再识别。
-直接访问在线演示页面：[GirlsBand ResNet-18 在线推理台](https://dreamqiucn.github.io/GirlsBand_resnet/)
 
-- 模型已导出为 **FP16 ONNX**（约 `21.4 MB`），通过 `ONNX Runtime Web` 在浏览器本地完成推理，无需安装 Python、Conda 或 Node.js；
-- 支持点击上传、拖拽以及 `Ctrl+V` / `Cmd+V` 剪贴板粘贴图片；
-- 针对全身立绘或多人同框图片，可使用页面内置的 **「框选裁剪」** 功能截取人物头部区域后再识别。
+![Web 在线推理台演示](docs/web_demo.png)
+
+![支持识别的 29 位角色面板](docs/web_roster.jpg)
 
 ---
 
@@ -188,7 +194,7 @@ flowchart LR
 
 ### 1. 各种模型对比
 
-| 模型名 | 输入尺寸 | 核心改动 | `best_val_loss` | 验证准确率 | `Macro-F1` | 说明 |
+| 模型名 | 输入尺寸 | 核心改动 | `val_loss` | 验证准确率 | `Macro-F1` | 说明 |
 | :--- | :---: | :--- | ---: | ---: | ---: | :--- |
 | `week14_mac` | 128×128 | 基础ResNet-18 40轮 | 1.3067 | 72.35% | 0.7228 | 基本模型，过拟合严重 |
 | `day107_aug_cuda` | 128×128 | 基础+ 随机水平翻转 / 裁剪 / 亮度对比度 | 0.8655 | 79.97% | 0.7973 | 数据增强缓解过拟合（`+7.62%`） |
@@ -260,9 +266,9 @@ week9 先是莫名其妙让我建dataset类（当时还不懂是干嘛的），�
 
 week10 是开始学习卷积了，这时候训练思路都了解了，实际上卷积并没有什么好说的。
 
-week11是去找图片素材去了，我让gpt和gemini全网找与截图，mygo，avemujica，有刺无刺在huggingface上有现成的素材集，但梦限大和millsage和ai娘的那几个没有。于是gemini去截图的梦限大剧照，之后爬的millsage和ai娘的各种二创图，画风乱七八糟。实际上这个素材集的质量不高，我也没怎么人力审核，基本上都让ai搞的。最后做了个训练集测试集验证集图片分类与统计，】。
+week11是去找图片素材去了，我让gpt和gemini全网找与截图，mygo，avemujica，有刺无刺在huggingface上有现成的素材集，但梦限大和millsage和ai娘的那几个没有。于是gemini去截图的梦限大剧照，之后爬的millsage和ai娘的各种二创图，画风乱七八糟。实际上这个素材集的质量不高，我也没怎么人力审核，基本上都让ai搞的。最后做了个训练集测试集验证集图片分类与统计。
 
-week12 是开始学习resnet，这个就是算残差嘛，处理之后的x+原本的x=想要的结果，也就是 想要的-fx=x。fx会进行卷积-batchnorm-relu-卷积-batchnorm处理，一种是宽高通道不变的block1，另一种是宽高减半但通道增加的block2，fx出来的时候已经面目全非，这时候x也要进行一样的减半加通道，但没fx处理的狠。
+week12 是开始学习resnet，这个就是算残差嘛，处理之后的x+原本的x=想要的结果，也就是 想要的-fx=x。fx会进行卷积-batchnorm-relu-卷积-batchnorm处理，一种是宽高通道不变的block1，另一种是宽高减半但通道增加的block2，fx出来的时候已经面目全非，这时候x也要进行一样的宽高减半加通道，但没fx处理的狠。
 
 week13 串联起resnet的整个操作，捋一遍resnet：
 
@@ -274,16 +280,23 @@ final阶段是池化成（b，512,1,1），之后flatten，再进行linear(512,2
 
 week14 开始正式训练了！第一波炼了个泔水，过拟合太严重，准确率72%；捋一遍完整的最终的训练逻辑：
 
-先是检测device——之后创建dataloader，对图片进行处理,包括转rgb，resize224，反转，裁剪，旋转，亮度对比度，涂黑，/255.0，返回pixels和labels——读取config的各种配置——建resnet模型，可以选择续训练或者是重头开始训练，to(device)——建优化器——建cos器——for epoch——训练resnet.train for images,labels in train_loader——图片标签todevice——算logits，loss，zero_gard,backward,优化器step——验证eval with no_gard——logits，loss——每个epoch结束后的cos step——之后有个保留最佳模型和checkpoint
+先是检测device——之后创建dataloader，对图片进行处理,包括转rgb，resize224，反转，裁剪，旋转，亮度对比度，涂黑，/255.0，返回pixels和labels——读取config的各种配置——建resnet模型，可以选择续训练或者是重头开始训练，to(device)——建优化器——建cos器——for epoch——训练resnet.train for images,labels in train_loader——图片标签todevice——算logits，loss，zero_grad,backward,优化器step——验证eval with no_grad——logits，loss——每个epoch结束后的cos step——之后有个保留最佳模型和checkpoint
 
 week15 进行baseline,metrics,confusion,errors文件的编写，对week14的模型结果进行各种数据分析，这块写的时候好煎熬啊，数据分析头疼
 
-week16 开始进行准确率提高，包括aug数据增强：裁剪、旋转、亮度、对比度、涂黑；reg正则：weight_decay,cos(实际上不应该包括这个的，但这两个都是让训练变平稳的)；224（之前都是128宽高）；ls：不让模型绝对正确与错误，在buff叠满的day111_ls模型，test得到了手写resnet里最好的成绩88%准确率。在这个week也进行了transfer迁移训练，预训练模型轻轻松松就低loss搞acc了，唉!
+week16 开始进行准确率提高，包括aug数据增强：裁剪、旋转、亮度、对比度、涂黑；reg正则：weight_decay,cos(实际上不应该包括这个的，但这两个都是让训练变平稳的)；224（之前都是128宽高）；ls：不让模型绝对正确与错误，在buff叠满的day111_ls模型，test得到了手写resnet里最好的成绩88%准确率。在这个week也进行了transfer迁移训练，预训练模型轻轻松松就低loss高acc了，唉!
 
-week17 前端+善后+总结+视频。现在整个项目就差介绍和视频没完成了！
+讲一讲训练的事，因为mac轻而机械革命重，所有上晚自习时我都是带mac写，于是一些模型是M4 mps训练的。在5070ti上最开始有速度很慢的情况，num_worker是0时才一秒钟70张照片速度和mac差不多，于是我就加大num_workers来提速，这也是导致虚拟内存达到68G直接爆了，并且效果也是一半，实际上是图片处理读盘慢导致的。后来优化图片处理逻辑，先在init里面统一转rgb，resize进缓存，之后在getitem时再进行反转等操作。这样一开始把所有图片都加载了速度就达到1000-2000张图片一秒钟了，爽了！
 
-从7点开始写readme到现在（不过中间停了半个小时从晚自习室回宿舍），好累啊
+week17 前端+善后+总结+视频。现在整个项目就差视频没完成了！
+
+从7点开始写readme到现在（22:30）（不过中间停了半个小时从晚自习室回宿舍），好累啊
 
 ## 最终展示
 
 本来光想着放到github pages上挂静态呢，可是太卡了还要下载40MB的资源，所以还是部署到我服务器上了个轻量化的band.dreamqiu.cn，以及我要发一个哔哩哔哩展示小视频，再优化优化github仓库，希望能破5个star哈哈哈！
+
+# 感谢阅读！无论是否成功加入灵境，学习与开发这个项目的过程都很值得纪念！
+
+这个readme上面的项目介绍是我和gemini写的，下面的个人感悟是完全自己写的，写完了很舒服！
+<p align="right">——Dreamqiu写于2026.12.10-12.11</p>
