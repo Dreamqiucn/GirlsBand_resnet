@@ -172,3 +172,5 @@ day119 学长同意考核一阶段通过，做的不错！正式开始二三阶�
 day120 重温transformer架构
 12.14 Day121
 day121 写了个self attention的小架构脚本
+12.15 Day122
+day122 opencv读图尝试
