@@ -98,6 +98,6 @@ if __name__ == "__main__":
     mask = np.zeros((h, w), dtype=bool)
     box = (int(w * 0.15), int(h * 0.06), int(w * 0.85), int(h * 0.65))
     mask[box[1]:box[3], box[0]:box[2]] = True
-    result=apply_mask(image,mask)
+    result=apply_mask(img,mask)
     result = draw_box_cn(result, box, "汐见萤 0.96", color=(0, 200, 0), font_size=28)
     cv2.imwrite("output/opencv/day125_bbox.png", result)
