@@ -2,6 +2,10 @@ from ultralytics import YOLO
 import numpy as np
 import cv2
 import os
+import sys
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
+from scripts.opencv.cv import read_image,draw_box_cn 
 def day127():
     os.makedirs("output/YOLO", exist_ok=True)
     model=YOLO("data/models/yolo11n.pt")
@@ -32,4 +36,26 @@ def day128():
         if (cls_name=="person")and(conf>=0.5):
             count +=1
     print(count)
-day128()
+def day129():
+    img=read_image("data/raw/millsage.webp")
+    model=YOLO("data/models/yolo11n.pt")
+    results=model(img,conf=0.25)
+    results=model(img,conf=0.25)
+    def draw_yolo(img,results,conf_th=0.25):
+        canvas=img.copy()
+        colors=[(0, 200, 0), (255, 140, 0), (180, 0, 255), (0, 165, 255), (255, 0, 120)]
+        for idx,box in enumerate(results[0].boxes):
+            conf=float(box.conf[0])
+            cls_id=int(box.cls[0])
+            cls_name = model.names[cls_id]
+            x1,y1,x2,y2=map(int,box.xyxy[0].tolist())
+            if conf>=conf_th and cls_name=="person":
+                label=f"人物{conf:.2f}"
+                color=colors[idx%len(colors)]
+                canvas=draw_box_cn(canvas,(x1,y1,x2,y2),label,color)
+        return canvas
+    output=draw_yolo(img,results)
+    cv2.imwrite("output/yolo/day129.png",output)
+            
+
+day129()
