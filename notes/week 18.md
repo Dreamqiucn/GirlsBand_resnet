@@ -1,0 +1,5 @@
+这种是第二阶段的第一个week
+又理解了transformer的架构
+以及opencv，这个我是真搞晕了
+那个什么框选坐标xy之类的
+gemini教的也是泔水
